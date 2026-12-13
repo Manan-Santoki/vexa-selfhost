@@ -610,30 +610,12 @@ services:
     networks:
     - vexa
     restart: unless-stopped
-  transcription-api:
-    image: nginx:alpine
-    volumes:
-    - ../transcription/nginx.conf:/etc/nginx/nginx.conf:ro
-    depends_on:
-    - transcription-worker-1
-    restart: unless-stopped
-    networks:
-    - vexa
-  transcription-worker-1:
-    build:
-      context: ../..
-      dockerfile: core/meetings/services/transcription/Dockerfile.cpu
-    image: vexa-selfhost/transcription-cpu:v0.12.28
+  parakeet:
+    image: ghcr.io/achetronic/parakeet:${PARAKEET_TAG:-0.12.0-int8}
     environment:
-    - WORKER_ID=1
-    - MODEL_SIZE=${MODEL_SIZE:-small}
-    - DEVICE=cpu
-    - COMPUTE_TYPE=int8
-    - CPU_THREADS=${CPU_THREADS:-0}
-    - API_TOKEN=${TRANSCRIPTION_SERVICE_TOKEN:-}
-    cpus: ${TRANSCRIPTION_CPUS:-6}
-    volumes:
-    - transcription-models:/app/models
+    - PARAKEET_API_KEY=${TRANSCRIPTION_SERVICE_TOKEN:-}
+    - PARAKEET_WORKERS=${PARAKEET_WORKERS:-4}
+    cpus: ${PARAKEET_CPUS:-6}
     restart: unless-stopped
     networks:
     - vexa
@@ -642,7 +624,6 @@ volumes:
   postgres-data: null
   storage-data: null
   agent-workspaces: null
-  transcription-models: null
 networks:
   vexa:
     driver: bridge
