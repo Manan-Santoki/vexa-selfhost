@@ -610,39 +610,11 @@ services:
     networks:
     - vexa
     restart: unless-stopped
-  transcription-api:
-    image: nginx:alpine
-    volumes:
-    - ../transcription/nginx.conf:/etc/nginx/nginx.conf:ro
-    depends_on:
-    - transcription-worker-1
-    restart: unless-stopped
-    networks:
-    - vexa
-  transcription-worker-1:
-    build:
-      context: ../..
-      dockerfile: core/meetings/services/transcription/Dockerfile.cpu
-    image: vexa-selfhost/transcription-cpu:v0.12.28
-    environment:
-    - WORKER_ID=1
-    - MODEL_SIZE=${MODEL_SIZE:-small}
-    - DEVICE=cpu
-    - COMPUTE_TYPE=int8
-    - CPU_THREADS=${CPU_THREADS:-0}
-    - API_TOKEN=${TRANSCRIPTION_SERVICE_TOKEN:-}
-    cpus: ${TRANSCRIPTION_CPUS:-6}
-    volumes:
-    - transcription-models:/app/models
-    restart: unless-stopped
-    networks:
-    - vexa
 volumes:
   redis-data: null
   postgres-data: null
   storage-data: null
   agent-workspaces: null
-  transcription-models: null
 networks:
   vexa:
     driver: bridge
