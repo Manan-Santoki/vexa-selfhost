@@ -1,7 +1,7 @@
 """Build deploy/selfhost/compose.yaml for Dokploy from the upstream deploy/compose stack.
 
 Changes from upstream:
-- no `build:` (pull the published, release-validated images; IMAGE_TAG=v012 in .env)
+- pulls the published, release-validated services and builds the patched meeting bot on the Docker host
 - no host `ports:` (Traefik reaches the gateway; the unauthenticated MCP port stays internal)
 - no top-level `name:` (Dokploy sets the project name)
 - adds Parakeet (CPU speech-to-text, OpenAI-compatible) on the same network
@@ -17,6 +17,25 @@ src.pop("name", None)
 for name, svc in src["services"].items():
     svc.pop("build", None)
     svc.pop("ports", None)
+
+# The runtime creates meeting bots through the host Docker socket. Build and check the same tag
+# during deployment so Docker can launch a bot even on a host with an empty image cache.
+bot_image = "${BROWSER_IMAGE:-vexa-selfhost/vexa-bot:v012-cookiefix}"
+services = src["services"]
+runtime = services["runtime"]
+runtime["environment"] = [
+    f"BROWSER_IMAGE={bot_image}" if setting.startswith("BROWSER_IMAGE=") else setting
+    for setting in runtime["environment"]
+]
+services["bot-image"] = {
+    "image": bot_image,
+    "build": {"context": "./bot"},
+    "pull_policy": "build",
+    "entrypoint": ["/bin/true"],
+    "network_mode": "none",
+    "restart": "no",
+}
+runtime["depends_on"]["bot-image"] = {"condition": "service_completed_successfully"}
 
 # Transcription: achetronic/parakeet (NVIDIA Parakeet TDT 0.6B v3, ONNX int8, CPU), OpenAI-compatible
 # /v1/audio/transcriptions on :5092. TRANSCRIPTION_SERVICE_URL=http://parakeet:5092, same token both sides.

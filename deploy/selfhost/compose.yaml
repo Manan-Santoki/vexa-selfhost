@@ -132,7 +132,7 @@ services:
     - path: .env
       required: false
     environment:
-    - BROWSER_IMAGE=${BROWSER_IMAGE:-vexaai/vexa-bot:${IMAGE_TAG:-dev}}
+    - BROWSER_IMAGE=${BROWSER_IMAGE:-vexa-selfhost/vexa-bot:v012-cookiefix}
     - AGENT_IMAGE=${AGENT_IMAGE:-vexaai/v012-agent-api:${IMAGE_TAG:-dev}}
     - AGENT_WORKER_IMAGE=${AGENT_WORKER_IMAGE:-vexaai/v012-agent-worker:${IMAGE_TAG:-dev}}
     - BOT_ALONE_SILENCE_WINDOW_MS=${BOT_ALONE_SILENCE_WINDOW_MS:-}
@@ -169,6 +169,8 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+      bot-image:
+        condition: service_completed_successfully
     networks:
     - vexa
     restart: unless-stopped
@@ -610,6 +612,15 @@ services:
     networks:
     - vexa
     restart: unless-stopped
+  bot-image:
+    image: ${BROWSER_IMAGE:-vexa-selfhost/vexa-bot:v012-cookiefix}
+    build:
+      context: ./bot
+    pull_policy: build
+    entrypoint:
+    - /bin/true
+    network_mode: none
+    restart: 'no'
   parakeet:
     image: ghcr.io/achetronic/parakeet:${PARAKEET_TAG:-0.12.0-int8}
     environment:
