@@ -619,7 +619,6 @@ services:
     pull_policy: build
     entrypoint:
     - /bin/true
-    network_mode: none
     restart: 'no'
   parakeet:
     image: ghcr.io/achetronic/parakeet:${PARAKEET_TAG:-0.12.0-int8}

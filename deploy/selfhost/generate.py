@@ -32,7 +32,6 @@ services["bot-image"] = {
     "build": {"context": "./bot"},
     "pull_policy": "build",
     "entrypoint": ["/bin/true"],
-    "network_mode": "none",
     "restart": "no",
 }
 runtime["depends_on"]["bot-image"] = {"condition": "service_completed_successfully"}
